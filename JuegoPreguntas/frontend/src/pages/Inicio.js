@@ -1,70 +1,60 @@
+/**
+ * Componente que maneja la lógica para iniciar una partida.
+ * 
+ * Permite ingresar el nombre del jugador, validarlo y enviar
+ * una solicitud al backend para crear una nueva partida.
+ * Luego pasa los datos de la partida al componente principal.
+ * 
+ * @param {Function} setPartida - Función para guardar la partida creada.
+ * @param {Function} setError - Función para mostrar errores de conexión.
+ * @param {Function} verHistorial - Función para mostrar el historial de partidas.
+ */
 import { useState } from "react";
 import API from "../services/api";
+import InicioVista from "../view/InicioVista";
 
 function Inicio({ setPartida, setError, verHistorial }) {
 
-  const [nombre, setNombre] = useState("");
+  const [nombre, setNombre] = useState("");// para guardar el nombre del jugador
+
   const [mensaje, setMensaje] = useState("");
 
+    /**
+   * Inicia una nueva partida en el juego.
+   * 
+   * Valida que el nombre del jugador no esté vacío y
+   * envía una petición POST al backend para crear la partida.
+   * Si la operación es exitosa, guarda la partida en el estado
+   * global del juego.
+   * 
+   * @returns {Promise<void>} Actualiza el estado de la aplicación.
+   */
   const iniciarJuego = async () => {
 
-    // Validar nombre vacío
     if (!nombre.trim()) {
-      setMensaje("⚠️ Debes escribir tu nombre");
+      setMensaje("Error: Debes escribir tu nombre");
       return;
     }
 
     try {
-
-      const res = await API.post("/partida", { nombre });
-
-      setPartida(res.data);
+      const respuestaServidor = await API.post("/partida", { nombre });
+      setPartida(respuestaServidor.data);
       setMensaje("");
 
-    } catch (err) {
-
-      console.error(err);
-
-      setError("⚠️ No se pudo conectar con el backend.");
-
+    } catch (error) {
+      console.error(error);
+      setError("Error: No se pudo conectar con el backend.");
     }
-
   };
 
   return (
-    <div className="container">
-
-      <div className="card">
-
-        <h1>Juego de Preguntas</h1>
-
-        <input
-          type="text"
-          placeholder="Escribe tu nombre"
-          value={nombre}
-          onChange={(e) => setNombre(e.target.value)}
-        />
-
-        <button onClick={iniciarJuego}>
-          Iniciar partida
-        </button>
-
-        <button
-          className="secundario"
-          onClick={verHistorial}
-        >
-          Ver historial
-        </button>
-
-        {mensaje && (
-          <p className="error">
-            {mensaje}
-          </p>
-        )}
-
-      </div>
-
-    </div>
+    <InicioVista
+      nombre={nombre}
+      setNombre={setNombre}
+      iniciarJuego={iniciarJuego}
+      verHistorial={verHistorial}
+      mensaje={mensaje}
+    />
   );
 }
 

@@ -1,5 +1,11 @@
+/**
+ * Archivo principal del servidor.
+ * Configura Express, habilita CORS y registra las rutas del juego.
+ * El servidor se ejecuta en el puerto 3001.
+ */
+
 const express = require("express");
-const cors = require("cors");
+const cors = require("cors");//  para permitir solicitudes desde el frontend
 
 const juegoRoutes = require("./routes/juegoRoutes");
 

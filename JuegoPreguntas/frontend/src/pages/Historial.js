@@ -1,61 +1,53 @@
+/**
+ * Componente encargado de gestionar el historial de partidas.
+ * 
+ * Realiza una solicitud al backend para obtener la lista de
+ * partidas jugadas y guarda la información en el estado del
+ * componente. Luego envía estos datos al componente visual
+ * encargado de mostrarlos en pantalla.
+ * 
+ * @param {Function} volver - Función que permite regresar a la vista principal.
+ */
 import { useEffect, useState } from "react";
 import API from "../services/api";
+import HistorialTabla from "../view/HistorialTabla";
 
 function Historial({ volver }) {
 
+  // almacena la lista de partidas jugadas
   const [historial, setHistorial] = useState([]);
 
   useEffect(() => {
-    cargar();
+    cargarHistorial();
   }, []);
 
-  const cargar = async () => {
+  /**
+   * Obtiene el historial de partidas desde el backend.
+   * 
+   * Realiza una petición GET al servidor para recuperar
+   * todas las partidas registradas y las guarda en el
+   * estado del componente.
+   * 
+   * @returns {Promise<void>} Actualiza el estado con el historial.
+   */
+  const cargarHistorial = async () => {
 
-    const res = await API.get("/historial");
+    try {
+      const respuestaServidor = await API.get("/historial");
+      setHistorial(respuestaServidor.data);
 
-    setHistorial(res.data);
+    } catch (error) {
+
+      console.error("Error al cargar historial:", error)
+    }
+
   };
 
   return (
-    <div className="container">
-
-      <div className="card grande">
-
-        <h1>Historial de partidas</h1>
-
-        <table>
-
-          <thead>
-            <tr>
-              <th>Jugador</th>
-              <th>Aciertos</th>
-              <th>Estado</th>
-            </tr>
-          </thead>
-
-          <tbody>
-
-            {historial.map((p, i) => (
-
-              <tr key={i}>
-                <td>{p.nombre}</td>
-                <td>{p.aciertos}</td>
-                <td>{p.estado}</td>
-              </tr>
-
-            ))}
-
-          </tbody>
-
-        </table>
-
-        <button onClick={volver}>
-          Volver
-        </button>
-
-      </div>
-
-    </div>
+    <HistorialTabla 
+      historial={historial}
+      volver={volver}
+    />
   );
 }
 
