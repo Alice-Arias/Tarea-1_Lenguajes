@@ -1,0 +1,8 @@
+Lenguajes de Programación
+I Semestre 2026
+Estudiante: Alice Arias Salazar
+Carnet:2023104639
+Tarea #1
+Entrega: Domingo 8 de marzo 2026
+Estatus de la entrega: [Excelente]
+Enlace del repositorio: https://github.com/Alice-Arias/Tarea-1_Lenguajes.git
