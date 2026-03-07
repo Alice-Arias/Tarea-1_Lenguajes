@@ -1,30 +1,60 @@
 import { useEffect, useState } from "react";
 import API from "../services/api";
 
-function Historial() {
+function Historial({ volver }) {
+
   const [historial, setHistorial] = useState([]);
 
   useEffect(() => {
-    cargarHistorial();
+    cargar();
   }, []);
 
-  const cargarHistorial = async () => {
+  const cargar = async () => {
+
     const res = await API.get("/historial");
+
     setHistorial(res.data);
   };
 
   return (
-    <div>
-      <h1>Historial de partidas</h1>
+    <div className="container">
 
-      {historial.map((p, i) => (
-        <div key={i}>
-          <p>Jugador: {p.nombre}</p>
-          <p>Aciertos: {p.aciertos}</p>
-          <p>Estado: {p.estado}</p>
-          <hr />
-        </div>
-      ))}
+      <div className="card grande">
+
+        <h1>Historial de partidas</h1>
+
+        <table>
+
+          <thead>
+            <tr>
+              <th>Jugador</th>
+              <th>Aciertos</th>
+              <th>Estado</th>
+            </tr>
+          </thead>
+
+          <tbody>
+
+            {historial.map((p, i) => (
+
+              <tr key={i}>
+                <td>{p.nombre}</td>
+                <td>{p.aciertos}</td>
+                <td>{p.estado}</td>
+              </tr>
+
+            ))}
+
+          </tbody>
+
+        </table>
+
+        <button onClick={volver}>
+          Volver
+        </button>
+
+      </div>
+
     </div>
   );
 }

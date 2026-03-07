@@ -3,15 +3,20 @@ const { v4: uuidv4 } = require("uuid");
 
 let partidas = [];
 
-exports.crearPartida = (req, res) => {// Crear una nueva partida con preguntas aleatorias
-  const { nombre } = req.body;// Obtener el nombre del jugador desde el cuerpo de la solicitud
+exports.crearPartida = (req, res) => {
 
-  const preguntasAleatorias = [...preguntas]// Mezclar y seleccionar 10 preguntas aleatorias
+  const { nombre } = req.body;
+
+  if (!nombre) {
+    return res.status(400).json({ mensaje: "Debe enviar el nombre del jugador" });
+  }
+
+  const preguntasAleatorias = [...preguntas]
     .sort(() => Math.random() - 0.5)
     .slice(0, 10);
 
   const partida = {
-    id: uuidv4(),// Generar un ID único para la partida
+    id: uuidv4(),
     nombre,
     preguntas: preguntasAleatorias,
     indicePregunta: 0,
@@ -19,27 +24,39 @@ exports.crearPartida = (req, res) => {// Crear una nueva partida con preguntas a
     estado: "jugando"
   };
 
-  partidas.push(partida);// Guardar la partida en memoria
+  partidas.push(partida);
 
-  res.json(partida);// Devolver la partida creada
+  res.json(partida);
 };
 
 exports.obtenerPregunta = (req, res) => {
-  const partida = partidas.find(p => p.id === req.params.id);// Buscar la partida por ID
 
-  const pregunta = partida.preguntas[partida.indicePregunta];// Obtener la pregunta actual de la partida
+  const partida = partidas.find(p => p.id === req.params.id);
 
-  res.json(pregunta);// Devolver la pregunta actual
+  if (!partida) {
+    return res.status(404).json({ mensaje: "Partida no encontrada" });
+  }
+
+  const pregunta = partida.preguntas[partida.indicePregunta];
+
+  res.json(pregunta);
 };
-
 exports.responderPregunta = (req, res) => {
+
   const { respuesta } = req.body;
   const partida = partidas.find(p => p.id === req.params.id);
 
+  if (!partida) {
+    return res.status(404).json({ mensaje: "Partida no encontrada" });
+  }
+
   const preguntaActual = partida.preguntas[partida.indicePregunta];
 
-  if (respuesta === preguntaActual.correcta) {
+  let correcta = false;
+
+  if (respuesta.trim().toLowerCase() === preguntaActual.correcta.trim().toLowerCase()) {
     partida.aciertos++;
+    correcta = true;
   }
 
   partida.indicePregunta++;
@@ -48,10 +65,14 @@ exports.responderPregunta = (req, res) => {
     partida.estado = partida.aciertos >= 6 ? "ganó" : "perdió";
   }
 
-  res.json(partida);
-};
+  res.json({
+    ...partida,
+    correcta
+  });
 
+};
 exports.historial = (req, res) => {
+
   const resultados = partidas.map(p => ({
     nombre: p.nombre,
     aciertos: p.aciertos,
@@ -59,4 +80,8 @@ exports.historial = (req, res) => {
   }));
 
   res.json(resultados);
+};
+
+exports.obtenerPreguntas = (req, res) => {
+  res.json(preguntas);
 };
